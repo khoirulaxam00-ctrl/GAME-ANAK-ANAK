@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>BAYLINE KIDS 3</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:'Comic Sans MS',Arial;background:#FFF8E1}
+.header{background:linear-gradient(135deg,#FF6B9D,#FF9800);color:#fff;padding:15px;text-align:center;position:sticky;top:0;z-index:10}
+.header b{font-size:26px}
+.bintang{font-size:20px;background:#fff;color:#FF6B9D;padding:5px 15px;border-radius:20px;display:inline-block;margin-top:5px;font-weight:bold}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:15px}
+.card{border-radius:20px;padding:20px 10px;text-align:center;cursor:pointer;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,0.15)}
+.card:active{transform:scale(0.95)}
+.card .emoji{font-size:55px;display:block}
+.card b{font-size:18px}
+.card span{font-size:12px}
+.c1{background:#4CAF50}.c2{background:#2196F3}.c3{background:#FF5722}
+.game-area{padding:15px;display:none}
+.game-area.active{display:block}
+.soal{background:#fff;border-radius:20px;padding:20px;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,0.08)}
+.soal .besar{font-size:75px;line-height:1.1;margin:10px 0}
+.soal .teks{font-size:24px;font-weight:bold}
+.pilihan{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}
+.pil{background:#fff;border:3px solid #eee;border-radius:15px;padding:14px;font-size:22px;font-weight:bold;cursor:pointer;text-align:center}
+.pil.benar{background:#4CAF50;color:#fff}
+.pil.salah{background:#FF5252;color:#fff}
+.btn{display:block;width:100%;padding:15px;border:none;border-radius:15px;font-size:18px;font-weight:bold;margin-top:12px;cursor:pointer}
+.btn-back{background:#eee}
+.btn-suara{background:#4ECDC4;color:#fff}
+.feedback{font-size:38px;text-align:center;margin:10px;min-height:50px}
+</style>
+</head>
+<body>
+
+<div class="header">
+<b>🌈 BAYLINE KIDS 3</b><br>
+<span>Berhitung • Hewan • Buah</span><br>
+<div class="bintang">⭐ Bintang: <span id="bintang">0</span> | ✅ Benar: <span id="benar">0</span></div>
+</div>
+
+<div style="padding:10px 15px 0;text-align:center">
+<button id="btnSuara" onclick="nyalakanSuara()" style="background:#FF5252;color:#fff;border:none;padding:16px 20px;border-radius:15px;font-size:18px;font-weight:bold;width:100%">🔇 KLIK DISINI BIAR ADA SUARA 🔊</button>
+<p style="font-size:13px;color:#666;margin:5px 0">Pakai suara bawaan HP, pasti bunyi di APK</p>
+</div>
+
+<div id="menuUtama">
+<div class="menu">
+<div class="card c1" onclick="mulaiGame('hitung')"><span class="emoji">🧮</span><b>BERHITUNG</b><br><span>Hitung Apel & Bintang</span></div>
+<div class="card c2" onclick="mulaiGame('hewan')"><span class="emoji">🐶</span><b>TEBAK HEWAN</b><br><span>Anjing, Kucing, Gajah</span></div>
+<div class="card c3" onclick="mulaiGame('buah')"><span class="emoji">🍎</span><b>TEBAK BUAH</b><br><span>Apel, Pisang, Mangga</span></div>
+<div class="card c1" onclick="mulaiGame('campur')"><span class="emoji">🎲</span><b>ACAK / CAMPUR</b><br><span>Semua Game Dicampur</span></div>
+</div>
+<p style="text-align:center;color:#666;font-size:13px">Untuk anak 2-7 tahun<br>Tanpa Iklan • Gratis • Suara HP</p>
+</div>
+
+<div class="game-area" id="gameArea">
+<div class="soal">
+<div id="judulGame" style="color:#999"></div>
+<div class="besar" id="soalBesar">🍎</div>
+<div class="teks" id="soalTeks">Buah apa ini?</div>
+<button class="btn btn-suara" onclick="bacaSoal()">🔊 DENGAR SUARA</button>
+</div>
+<div class="feedback" id="feedback"></div>
+<div class="pilihan" id="pilihan"></div>
+<button class="btn btn-back" onclick="kembaliMenu()">⬅ Kembali ke Menu</button>
+</div>
+
+<script>
+let bintang = parseInt(localStorage.getItem('bintang3')||'0');
+let benarCount = parseInt(localStorage.getItem('benar3')||'0');
+let jenisGame=''; let soalSekarang=null;
+let suaraNyala=false;
+let daftarSuara=[];
+
+document.getElementById('bintang').textContent=bintang;
+document.getElementById('benar').textContent=benarCount;
+
+// ===== SUARA BAWAAN HP SAJA - KHUSUS APK =====
+function loadSuara(){
+  try{ daftarSuara = speechSynthesis.getVoices(); }catch(e){}
+}
+if('speechSynthesis' in window){
+  loadSuara();
+  speechSynthesis.onvoiceschanged = loadSuara;
+  // Pancing load suara di Android
+  setTimeout(loadSuara, 500);
+  setTimeout(loadSuara, 1500);
+}
+function nyalakanSuara(){
+  suaraNyala=true;
+  // Buka kunci suara HP - WAJIB diklik 1x
+  try{
+    let ctx = new (window.AudioContext||window.webkitAudioContext)();
+    ctx.resume();
+    let o = ctx.createOscillator(); let g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.frequency.value = 800; g.gain.value = 0.15;
+    o.start(); setTimeout(()=>o.stop(), 200);
+  }catch(e){}
+  try{ if(navigator.vibrate) navigator.vibrate(200); }catch(e){}
+  loadSuara();
+  // Bunyi test pakai suara HP
+  setTimeout(()=>{ bicara('Suara sudah nyala! Selamat bermain!'); }, 300);
+  let btn = document.getElementById('btnSuara');
+  btn.textContent = '🔊 SUARA SUDAH NYALA ✅';
+  btn.style.background = '#4CAF50';
+}
+function bicara(t){
+  if(!suaraNyala) return;
+  if(!('speechSynthesis' in window)) return;
+  try{ speechSynthesis.cancel(); }catch(e){}
+  try{
+    let u = new SpeechSynthesisUtterance(t);
+    u.lang = 'id-ID';
+    u.rate = 0.85;
+    u.volume = 1;
+    u.pitch = 1.1;
+    // Cari suara Indonesia kalau ada, kalau gak ada pakai suara default HP
+    for(let v of daftarSuara){
+      if(v.lang && v.lang.toLowerCase().indexOf('id')===0){ u.voice = v; break; }
+    }
+    speechSynthesis.speak(u);
+    // Kalau di APK gak bunyi, coba ulang 1x
+    setTimeout(function(){
+      try{
+        if(!speechSynthesis.speaking && !speechSynthesis.pending){
+          speechSynthesis.speak(u);
+        }
+      }catch(e){}
+    }, 600);
+  }catch(e){}
+}
+function bacaSoal(){ if(soalSekarang) bicara(soalSekarang.suara); }
+
+let dataGame={
+hitung:[
+{tampil:'🍎',suara:'Ada berapa apel? Satu',tanya:'Ada berapa apel?',jawab:'1',pil:['1','2','3','4']},
+{tampil:'🍎🍎',suara:'Ada berapa apel? Dua',tanya:'Ada berapa apel?',jawab:'2',pil:['1','2','3','4']},
+{tampil:'🍎🍎🍎',suara:'Ada berapa apel? Tiga',tanya:'Ada berapa apel?',jawab:'3',pil:['2','3','4','5']},
+{tampil:'⭐⭐⭐⭐',suara:'Ada berapa bintang? Empat',tanya:'Ada berapa bintang?',jawab:'4',pil:['3','4','5','6']},
+{tampil:'🐶🐶',suara:'Ada berapa anjing? Dua',tanya:'Ada berapa anjing?',jawab:'2',pil:['1','2','3','4']},
+{tampil:'🍌🍌🍌🍌🍌',suara:'Ada berapa pisang? Lima',tanya:'Ada berapa pisang?',jawab:'5',pil:['4','5','6','7']},
+{tampil:'🍎 + 🍎 = ?',suara:'Satu tambah satu sama dengan berapa?',tanya:'1 + 1 = ?',jawab:'2',pil:['1','2','3','4']},
+{tampil:'🍎🍎 + 🍎 = ?',suara:'Dua tambah satu sama dengan berapa?',tanya:'2 + 1 = ?',jawab:'3',pil:['2','3','4','5']},
+{tampil:'⭐⭐ + ⭐⭐ = ?',suara:'Dua tambah dua sama dengan berapa?',tanya:'2 + 2 = ?',jawab:'4',pil:['3','4','5','6']},
+{tampil:'🍎🍎🍎 - 🍎 = ?',suara:'Tiga kurang satu sama dengan berapa?',tanya:'3 - 1 = ?',jawab:'2',pil:['1','2','3','4']},
+{tampil:'⭐⭐⭐⭐ - ⭐⭐ = ?',suara:'Empat kurang dua sama dengan berapa?',tanya:'4 - 2 = ?',jawab:'2',pil:['1','2','3','4']},
+{tampil:'2 + 3 = ?',suara:'Dua tambah tiga sama dengan berapa?',tanya:'2 + 3 = ?',jawab:'5',pil:['4','5','6','7']},
+],
+hewan:[
+{tampil:'🐶',suara:'Hewan apa ini? Anjing',tanya:'Hewan apa ini?',jawab:'Anjing',pil:['Anjing','Kucing','Sapi','Ayam']},
+{tampil:'🐱',suara:'Hewan apa ini? Kucing',tanya:'Hewan apa ini?',jawab:'Kucing',pil:['Kucing','Anjing','Kelinci','Tikus']},
+{tampil:'🐘',suara:'Hewan apa ini? Gajah',tanya:'Hewan apa ini?',jawab:'Gajah',pil:['Gajah','Singa','Harimau','Kuda']},
+{tampil:'🦁',suara:'Hewan apa ini? Singa',tanya:'Hewan apa ini?',jawab:'Singa',pil:['Singa','Harimau','Kucing','Anjing']},
+{tampil:'🐵',suara:'Hewan apa ini? Monyet',tanya:'Hewan apa ini?',jawab:'Monyet',pil:['Monyet','Kucing','Anjing','Kelinci']},
+{tampil:'🐔',suara:'Hewan apa ini? Ayam',tanya:'Hewan apa ini?',jawab:'Ayam',pil:['Ayam','Bebek','Burung','Angsa']},
+{tampil:'🐰',suara:'Hewan apa ini? Kelinci',tanya:'Hewan apa ini?',jawab:'Kelinci',pil:['Kelinci','Kucing','Tikus','Anjing']},
+{tampil:'🐴',suara:'Hewan apa ini? Kuda',tanya:'Hewan apa ini?',jawab:'Kuda',pil:['Kuda','Sapi','Kambing','Keledai']},
+{tampil:'🐄',suara:'Hewan apa ini? Sapi',tanya:'Hewan apa ini?',jawab:'Sapi',pil:['Sapi','Kuda','Kambing','Kerbau']},
+{tampil:'🦋',suara:'Hewan apa ini? Kupu kupu',tanya:'Hewan apa ini?',jawab:'Kupu-kupu',pil:['Kupu-kupu','Lebah','Capung','Semut']},
+],
+buah:[
+{tampil:'🍎',suara:'Buah apa ini? Apel',tanya:'Buah apa ini?',jawab:'Apel',pil:['Apel','Pisang','Mangga','Jeruk']},
+{tampil:'🍌',suara:'Buah apa ini? Pisang',tanya:'Buah apa ini?',jawab:'Pisang',pil:['Apel','Pisang','Anggur','Semangka']},
+{tampil:'🍇',suara:'Buah apa ini? Anggur',tanya:'Buah apa ini?',jawab:'Anggur',pil:['Anggur','Apel','Pisang','Jeruk']},
+{tampil:'🍊',suara:'Buah apa ini? Jeruk',tanya:'Buah apa ini?',jawab:'Jeruk',pil:['Mangga','Jeruk','Apel','Pisang']},
+{tampil:'🍉',suara:'Buah apa ini? Semangka',tanya:'Buah apa ini?',jawab:'Semangka',pil:['Semangka','Melon','Apel','Pisang']},
+{tampil:'🥭',suara:'Buah apa ini? Mangga',tanya:'Buah apa ini?',jawab:'Mangga',pil:['Mangga','Jeruk','Apel','Pisang']},
+{tampil:'🍓',suara:'Buah apa ini? Stroberi',tanya:'Buah apa ini?',jawab:'Stroberi',pil:['Stroberi','Anggur','Apel','Jeruk']},
+{tampil:'🍍',suara:'Buah apa ini? Nanas',tanya:'Buah apa ini?',jawab:'Nanas',pil:['Nanas','Mangga','Apel','Jeruk']},
+{tampil:'🥕',suara:'Sayur apa ini? Wortel',tanya:'Sayur apa ini?',jawab:'Wortel',pil:['Wortel','Kentang','Tomat','Timun']},
+{tampil:'🍅',suara:'Sayur apa ini? Tomat',tanya:'Sayur apa ini?',jawab:'Tomat',pil:['Tomat','Wortel','Kentang','Cabai']},
+]
+};
+dataGame.campur = [...dataGame.hitung, ...dataGame.hewan, ...dataGame.buah];
+
+function mulaiGame(j){
+  jenisGame=j;
+  document.getElementById('menuUtama').style.display='none';
+  document.getElementById('gameArea').classList.add('active');
+  document.getElementById('judulGame').textContent={hitung:'🧮 BERHITUNG',hewan:'🐶 TEBAK HEWAN',buah:'🍎 TEBAK BUAH',campur:'🎲 GAME CAMPUR'}[j];
+  soalBaru();
+}
+function kembaliMenu(){
+  document.getElementById('menuUtama').style.display='block';
+  document.getElementById('gameArea').classList.remove('active');
+}
+function soalBaru(){
+  let list=dataGame[jenisGame];
+  soalSekarang=list[Math.floor(Math.random()*list.length)];
+  document.getElementById('soalBesar').textContent=soalSekarang.tampil;
+  document.getElementById('soalTeks').textContent=soalSekarang.tanya;
+  document.getElementById('feedback').textContent='';
+  let d=document.getElementById('pilihan'); d.innerHTML='';
+  let pilAcak=[...soalSekarang.pil].sort(()=>Math.random()-0.5);
+  pilAcak.forEach(p=>{
+    let b=document.createElement('div'); b.className='pil'; b.textContent=p;
+    b.onclick=()=>cekJawaban(p,b);
+    d.appendChild(b);
+  });
+  setTimeout(()=>bicara(soalSekarang.suara),400);
+}
+function cekJawaban(jawab,el){
+  if(jawab===soalSekarang.jawab){
+    el.classList.add('benar');
+    document.getElementById('feedback').textContent='🎉 BENAR! HEBAT!';
+    bicara('Benar! Hebat!');
+    tambahBintang();
+    setTimeout(soalBaru,1300);
+  } else {
+    el.classList.add('salah');
+    document.getElementById('feedback').textContent='😊 Coba lagi ya!';
+    bicara('Coba lagi ya');
+  }
+}
+function tambahBintang(){
+  bintang++; benarCount++;
+  localStorage.setItem('bintang3',bintang); localStorage.setItem('benar3',benarCount);
+  document.getElementById('bintang').textContent=bintang;
+  document.getElementById('benar').textContent=benarCount;
+}
+</script>
+</body>
+</html>
