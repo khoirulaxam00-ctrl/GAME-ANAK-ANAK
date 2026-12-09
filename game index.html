@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>BAYLINE KIDS - Game Belajar Anak</title>
+<meta name="theme-color" content="#FF6B9D">
+<link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIkJBWUxJTkUgS0lEUyIsCiAgInNob3J0X25hbWUiOiAiS0lEUyIsCiAgImRpc3BsYXkiOiAic3RhbmRhbG9uZSIsCiAgImJhY2tncm91bmRfY29sb3IiOiAiI0ZGNkQjM4IiwKICAidGhlbWVfY29sb3IiOiAiI0ZGNkQjM4IiwKICAic3RhcnRfdXJsIjogIi4vZ2FtZS5odG1sIiwKICAiaWNvbnMiOiBbXQp9">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:'Comic Sans MS',Arial;background:#FFF3E0;overflow-x:hidden}
+.header{background:linear-gradient(135deg,#FF6B9D,#FFA726);color:#fff;padding:15px;text-align:center;position:sticky;top:0;z-index:10}
+.header b{font-size:26px;letter-spacing:1px}
+.header p{margin:2px;font-size:13px}
+.bintang{font-size:22px;background:#fff;color:#FF6B9D;padding:5px 15px;border-radius:20px;display:inline-block;margin-top:5px;font-weight:bold}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:15px}
+.card{border-radius:20px;padding:20px 10px;text-align:center;cursor:pointer;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,0.15)}
+.card:active{transform:scale(0.95)}
+.card .emoji{font-size:50px;display:block}
+.card b{font-size:18px}
+.card span{font-size:12px;opacity:0.9}
+.c1{background:#FF6B9D}.c2{background:#4ECDC4}.c3{background:#FFA726}.c4{background:#7C4DFF}
+.game-area{padding:15px;display:none}
+.game-area.active{display:block}
+.soal{background:#fff;border-radius:20px;padding:20px;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,0.08)}
+.soal .besar{font-size:90px;line-height:1;margin:10px 0}
+.soal .teks{font-size:28px;font-weight:bold}
+.pilihan{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}
+.pil{background:#fff;border:3px solid #eee;border-radius:15px;padding:15px;font-size:28px;font-weight:bold;cursor:pointer}
+.pil:active{transform:scale(0.95)}
+.pil.benar{background:#4CAF50;color:#fff;border-color:#4CAF50}
+.pil.salah{background:#FF5252;color:#fff;border-color:#FF5252}
+.btn{display:block;width:100%;padding:15px;border:none;border-radius:15px;font-size:18px;font-weight:bold;margin-top:12px;cursor:pointer}
+.btn-back{background:#eee;color:#333}
+.btn-main{background:#FF6B9D;color:#fff}
+.btn-suara{background:#4ECDC4;color:#fff}
+.feedback{font-size:40px;text-align:center;margin:10px;min-height:50px}
+.skor{font-size:18px;font-weight:bold;color:#FF6B9D}
+.install{background:#0f2a3d;color:#fff;padding:15px;border-radius:15px;text-align:center;margin:15px}
+</style>
+</head>
+<body>
+
+<div class="header">
+<b>🌈 BAYLINE KIDS</b>
+<p>Game Belajar Anak - Huruf, Angka, Warna, Hewan</p>
+<div class="bintang">⭐ Bintang Kamu: <span id="bintang">0</span> | ✅ Benar: <span id="benar">0</span></div>
+</div>
+
+<!-- MENU UTAMA -->
+<div id="menuUtama">
+<div class="menu">
+<div class="card c1" onclick="mulaiGame('huruf')"><span class="emoji">🔤</span><b>HURUF</b><br><span>Belajar A - Z</span></div>
+<div class="card c2" onclick="mulaiGame('angka')"><span class="emoji">🔢</span><b>ANGKA</b><br><span>Belajar 1 - 10</span></div>
+<div class="card c3" onclick="mulaiGame('warna')"><span class="emoji">🎨</span><b>WARNA</b><br><span>Merah, Kuning, Biru</span></div>
+<div class="card c4" onclick="mulaiGame('hewan')"><span class="emoji">🐶</span><b>HEWAN</b><br><span>Suara Hewan</span></div>
+</div>
+
+<div class="install">
+<b>📱 Jadikan Aplikasi!</b><br>
+<span style="font-size:13px">Di HP Android: Klik titik 3 di Chrome → Tambahkan ke Layar Utama / Install App<br>Di iPhone: Klik Share → Add to Home Screen</span><br><br>
+<button class="btn btn-suara" onclick="installApp()" style="margin:0">📲 INSTALL JADI APLIKASI</button>
+</div>
+
+<div style="padding:0 15px 20px;text-align:center;color:#888;font-size:13px">
+Game ini aman untuk anak 2-7 tahun<br>Tanpa Iklan • Tanpa Login • Gratis<br>Dibuat oleh BAYLINE
+</div>
+</div>
+
+<!-- AREA GAME -->
+<div class="game-area" id="gameArea">
+<div class="soal">
+<div id="judulGame" style="font-size:16px;color:#999"></div>
+<div class="besar" id="soalBesar">A</div>
+<div class="teks" id="soalTeks">Huruf apa ini?</div>
+<button class="btn btn-suara" onclick="bacaSoal()">🔊 DENGAR SUARA</button>
+</div>
+<div class="feedback" id="feedback"></div>
+<div class="pilihan" id="pilihan"></div>
+<button class="btn btn-back" onclick="kembaliMenu()">⬅ Kembali ke Menu</button>
+</div>
+
+<script>
+let bintang = parseInt(localStorage.getItem('bintang')||'0');
+let benarCount = parseInt(localStorage.getItem('benar')||'0');
+let jenisGame = '';
+let soalSekarang = null;
+let deferredPrompt = null;
+
+document.getElementById('bintang').textContent = bintang;
+document.getElementById('benar').textContent = benarCount;
+
+window.addEventListener('beforeinstallprompt', (e)=>{ e.preventDefault(); deferredPrompt = e; });
+function installApp(){
+  if(deferredPrompt){ deferredPrompt.prompt(); }
+  else{ alert('Cara install:\n\nAndroid: Klik titik 3 di pojok kanan atas Chrome → Tambahkan ke Layar Utama\n\niPhone: Klik tombol Share → Add to Home Screen\n\nNanti ikon BAYLINE KIDS muncul di HP kayak aplikasi beneran!'); }
+}
+
+function bicara(teks){
+  try{
+    let u = new SpeechSynthesisUtterance(teks);
+    u.lang = 'id-ID'; u.rate = 0.8;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }catch(e){}
+}
+function bacaSoal(){ if(soalSekarang) bicara(soalSekarang.suara); }
+
+let dataGame = {
+  huruf: [
+    {tampil:'A', suara:'Huruf A', tanya:'Huruf apa ini?', jawab:'A', pil:['A','B','C','D']},
+    {tampil:'B', suara:'Huruf B', tanya:'Huruf apa ini?', jawab:'B', pil:['C','B','A','D']},
+    {tampil:'C', suara:'Huruf C', tanya:'Huruf apa ini?', jawab:'C', pil:['D','A','C','B']},
+    {tampil:'D', suara:'Huruf D', tanya:'Huruf apa ini?', jawab:'D', pil:['A','D','B','C']},
+    {tampil:'E', suara:'Huruf E', tanya:'Huruf apa ini?', jawab:'E', pil:['F','E','G','H']},
+    {tampil:'F', suara:'Huruf F', tanya:'Huruf apa ini?', jawab:'F', pil:['E','G','F','H']},
+    {tampil:'G', suara:'Huruf G', tanya:'Huruf apa ini?', jawab:'G', pil:['H','G','I','J']},
+    {tampil:'H', suara:'Huruf H', tanya:'Huruf apa ini?', jawab:'H', pil:['H','I','G','J']},
+    {tampil:'I', suara:'Huruf I', tanya:'Huruf apa ini?', jawab:'I', pil:['J','K','I','L']},
+    {tampil:'J', suara:'Huruf J', tanya:'Huruf apa ini?', jawab:'J', pil:['I','J','K','L']},
+  ],
+  angka: [
+    {tampil:'🍎', suara:'Ada berapa apel?', tanya:'Ada berapa apel?', jawab:'1', pil:['1','2','3','4']},
+    {tampil:'🍎🍎', suara:'Ada berapa apel?', tanya:'Ada berapa apel?', jawab:'2', pil:['1','3','2','4']},
+    {tampil:'⭐⭐⭐', suara:'Ada berapa bintang?', tanya:'Ada berapa bintang?', jawab:'3', pil:['2','3','4','5']},
+    {tampil:'🐶🐶🐶🐶', suara:'Ada berapa anjing?', tanya:'Ada berapa anjing?', jawab:'4', pil:['3','4','5','6']},
+    {tampil:'🌸🌸🌸🌸🌸', suara:'Ada berapa bunga?', tanya:'Ada berapa bunga?', jawab:'5', pil:['4','5','6','3']},
+    {tampil:'🍌🍌🍌🍌🍌🍌', suara:'Ada berapa pisang?', tanya:'Ada berapa pisang?', jawab:'6', pil:['5','6','7','8']},
+    {tampil:'7', suara:'Angka tujuh', tanya:'Angka berapa ini?', jawab:'7', pil:['6','7','8','9']},
+    {tampil:'8', suara:'Angka delapan', tanya:'Angka berapa ini?', jawab:'8', pil:['7','9','8','6']},
+    {tampil:'9', suara:'Angka sembilan', tanya:'Angka berapa ini?', jawab:'9', pil:['8','9','10','7']},
+    {tampil:'10', suara:'Angka sepuluh', tanya:'Angka berapa ini?', jawab:'10', pil:['9','8','10','11']},
+  ],
+  warna: [
+    {tampil:'🔴', suara:'Warna apa ini? Merah', tanya:'Warna apa ini?', jawab:'Merah', pil:['Merah','Biru','Kuning','Hijau']},
+    {tampil:'🔵', suara:'Warna apa ini? Biru', tanya:'Warna apa ini?', jawab:'Biru', pil:['Merah','Biru','Hijau','Kuning']},
+    {tampil:'🟡', suara:'Warna apa ini? Kuning', tanya:'Warna apa ini?', jawab:'Kuning', pil:['Hijau','Kuning','Merah','Biru']},
+    {tampil:'🟢', suara:'Warna apa ini? Hijau', tanya:'Warna apa ini?', jawab:'Hijau', pil:['Kuning','Hijau','Merah','Biru']},
+    {tampil:'🟣', suara:'Warna apa ini? Ungu', tanya:'Warna apa ini?', jawab:'Ungu', pil:['Ungu','Pink','Biru','Hitam']},
+    {tampil:'🟠', suara:'Warna apa ini? Oranye', tanya:'Warna apa ini?', jawab:'Oranye', pil:['Kuning','Oranye','Merah','Coklat']},
+    {tampil:'⚫', suara:'Warna apa ini? Hitam', tanya:'Warna apa ini?', jawab:'Hitam', pil:['Hitam','Putih','Abu','Biru']},
+    {tampil:'⚪', suara:'Warna apa ini? Putih', tanya:'Warna apa ini?', jawab:'Putih', pil:['Putih','Hitam','Kuning','Pink']},
+  ],
+  hewan: [
+    {tampil:'🐶', suara:'Hewan apa ini? Anjing. Anjing bunyinya guk guk', tanya:'Hewan apa ini?', jawab:'Anjing', pil:['Anjing','Kucing','Sapi','Ayam']},
+    {tampil:'🐱', suara:'Hewan apa ini? Kucing. Kucing bunyinya meong', tanya:'Hewan apa ini?', jawab:'Kucing', pil:['Anjing','Kucing','Bebek','Kuda']},
+    {tampil:'🐔', suara:'Hewan apa ini? Ayam. Ayam bunyinya kukuruyuk', tanya:'Hewan apa ini?', jawab:'Ayam', pil:['Bebek','Ayam','Sapi','Kambing']},
+    {tampil:'🐮', suara:'Hewan apa ini? Sapi. Sapi bunyinya mooo', tanya:'Hewan apa ini?', jawab:'Sapi', pil:['Kuda','Sapi','Kucing','Anjing']},
+    {tampil:'🐘', suara:'Hewan apa ini? Gajah', tanya:'Hewan apa ini?', jawab:'Gajah', pil:['Gajah','Singa','Harimau','Jerapah']},
+    {tampil:'🦁', suara:'Hewan apa ini? Singa', tanya:'Hewan apa ini?', jawab:'Singa', pil:['Harimau','Singa','Kucing','Anjing']},
+    {tampil:'🐵', suara:'Hewan apa ini? Monyet', tanya:'Hewan apa ini?', jawab:'Monyet', pil:['Monyet','Beruang','Kucing','Sapi']},
+    {tampil:'🐰', suara:'Hewan apa ini? Kelinci', tanya:'Hewan apa ini?', jawab:'Kelinci', pil:['Kelinci','Tikus','Kucing','Anjing']},
+    {tampil:'🦆', suara:'Hewan apa ini? Bebek. Bebek bunyinya kwek kwek', tanya:'Hewan apa ini?', jawab:'Bebek', pil:['Ayam','Bebek','Angsa','Sapi']},
+    {tampil:'🐴', suara:'Hewan apa ini? Kuda', tanya:'Hewan apa ini?', jawab:'Kuda', pil:['Sapi','Kuda','Kambing','Kucing']},
+  ]
+};
+
+function mulaiGame(jenis){
+  jenisGame = jenis;
+  document.getElementById('menuUtama').style.display='none';
+  document.getElementById('gameArea').classList.add('active');
+  let judul = {huruf:'🔤 BELAJAR HURUF', angka:'🔢 BELAJAR ANGKA', warna:'🎨 BELAJAR WARNA', hewan:'🐶 BELAJAR HEWAN'}[jenis];
+  document.getElementById('judulGame').textContent = judul;
+  soalBaru();
+}
+function kembaliMenu(){
+  document.getElementById('menuUtama').style.display='block';
+  document.getElementById('gameArea').classList.remove('active');
+}
+function soalBaru(){
+  let list = dataGame[jenisGame];
+  soalSekarang = list[Math.floor(Math.random()*list.length)];
+  document.getElementById('soalBesar').textContent = soalSekarang.tampil;
+  document.getElementById('soalTeks').textContent = soalSekarang.tanya;
+  document.getElementById('feedback').textContent = '';
+  let pilDiv = document.getElementById('pilihan');
+  pilDiv.innerHTML='';
+  let pilAcak = [...soalSekarang.pil].sort(()=>Math.random()-0.5);
+  pilAcak.forEach(p=>{
+    let b = document.createElement('div');
+    b.className='pil'; b.textContent=p;
+    b.onclick=()=>cekJawaban(p,b);
+    pilDiv.appendChild(b);
+  });
+  setTimeout(()=>bicara(soalSekarang.suara), 400);
+}
+function cekJawaban(jawab, el){
+  if(jawab===soalSekarang.jawab){
+    el.classList.add('benar');
+    document.getElementById('feedback').textContent='🎉 BENAR! HEBAT!';
+    bicara('Benar! Hebat! Kamu pintar!');
+    bintang++; benarCount++;
+    localStorage.setItem('bintang',bintang);
+    localStorage.setItem('benar',benarCount);
+    document.getElementById('bintang').textContent=bintang;
+    document.getElementById('benar').textContent=benarCount;
+    setTimeout(soalBaru, 1200);
+  } else {
+    el.classList.add('salah');
+    document.getElementById('feedback').textContent='😊 Coba lagi ya!';
+    bicara('Coba lagi ya, kamu pasti bisa');
+  }
+}
+</script>
+</body>
+</html>
